@@ -92,3 +92,29 @@ test("undo in rich text doesn't revert changes made in Markdown", async ({
     "Typed in Markdown",
   );
 });
+
+test("undo in rich text reverts only the rich-text edit", async ({ page }) => {
+  await page.goto("/");
+
+  await page.locator("#markdown-editor").click();
+  await page.keyboard.type("Typed in Markdown");
+  await expect(page.locator("#rich-text-editor p")).toHaveText(
+    "Typed in Markdown",
+  );
+
+  await page.locator("#rich-text-editor .ql-editor").click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type(" and rich text");
+  await expect(page.locator("#markdown-editor .ace_content")).toContainText(
+    "Typed in Markdown and rich text",
+  );
+
+  await page.keyboard.press("ControlOrMeta+z");
+
+  await expect(page.locator("#rich-text-editor p")).toHaveText(
+    "Typed in Markdown",
+  );
+  await expect(page.locator("#markdown-editor .ace_content")).toHaveText(
+    "Typed in Markdown",
+  );
+});

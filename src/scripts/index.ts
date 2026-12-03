@@ -53,6 +53,9 @@ const richTextEditor = new Quill("#rich-text-editor", {
     "table",
   ],
   modules: {
+    // History records "silent" changes too (Quill still emits editor-change),
+    // so without userOnly, undo replays a Markdown/HTML sync as a user edit.
+    history: { userOnly: true },
     table: true,
     toolbar: [
       [{ header: [1, 2, 3, false] }],
@@ -90,8 +93,8 @@ for (const [selector, title] of Object.entries(toolbarTitles)) {
     ?.setAttribute("title", title);
 }
 
-// "silent" skips text-change (no echo to the other panels) and Quill's history,
-// so undo in Rich Text can't revert changes made in Markdown or HTML.
+// "silent" skips text-change, so the update doesn't echo back to the other
+// panels; history's userOnly keeps it off the undo stack.
 const setRichText = (html: string) => {
   richTextEditor.setContents(
     richTextEditor.clipboard.convert({ html: htmlToRichText(html) }),
