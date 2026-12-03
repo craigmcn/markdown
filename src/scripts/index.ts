@@ -94,12 +94,14 @@ for (const [selector, title] of Object.entries(toolbarTitles)) {
 }
 
 // "silent" skips text-change, so the update doesn't echo back to the other
-// panels; history's userOnly keeps it off the undo stack.
+// panels. A full replace leaves no earlier Rich Text edit to undo, and a
+// stacked re-insert would come back as stale text, so clear the history.
 const setRichText = (html: string) => {
   richTextEditor.setContents(
     richTextEditor.clipboard.convert({ html: htmlToRichText(html) }),
     "silent",
   );
+  richTextEditor.history.clear();
 };
 
 richTextEditor.on("text-change", (_delta, _oldDelta, source) => {

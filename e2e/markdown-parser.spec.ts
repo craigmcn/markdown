@@ -117,4 +117,41 @@ test("undo in rich text reverts only the rich-text edit", async ({ page }) => {
   await expect(page.locator("#markdown-editor .ace_content")).toHaveText(
     "Typed in Markdown",
   );
+  await expect(page.locator("#html-editor .ace_content")).toHaveText(
+    "<p>Typed in Markdown</p>",
+  );
+});
+
+test("undo in rich text doesn't restore text deleted before a Markdown edit", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await page.locator("#markdown-editor").click();
+  await page.keyboard.type("Hello world");
+  await expect(page.locator("#rich-text-editor p")).toHaveText("Hello world");
+
+  await page.locator("#rich-text-editor .ql-editor").click();
+  await page.keyboard.press("ControlOrMeta+End");
+  for (let i = 0; i < "world".length; i++) {
+    await page.keyboard.press("Backspace");
+  }
+  await expect(page.locator("#markdown-editor .ace_content")).toHaveText(
+    "Hello",
+  );
+
+  // Ace's text input sits off-screen; clicking the panel and moving to the end
+  // appends to the existing text.
+  await page.locator("#markdown-editor").click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.type(" there");
+  await expect(page.locator("#rich-text-editor p")).toHaveText("Hello there");
+
+  await page.locator("#rich-text-editor .ql-editor").click();
+  await page.keyboard.press("ControlOrMeta+z");
+
+  await expect(page.locator("#rich-text-editor p")).toHaveText("Hello there");
+  await expect(page.locator("#markdown-editor .ace_content")).toHaveText(
+    "Hello there",
+  );
 });
